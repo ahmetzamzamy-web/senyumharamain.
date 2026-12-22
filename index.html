@@ -1,0 +1,686 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Senyum Haramain — Explore Turkiye | Jeep Cappadocia & Ski Trip</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Plus Jakarta Sans', 'sans-serif'] },
+          colors: {
+            brandGreen: '#0D5C36',
+            brandDark: '#111827',
+            brandGold: '#D4AF37',
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="bg-zinc-50 text-zinc-900 antialiased selection:bg-brandGold selection:text-zinc-950">
+
+  <!-- Toast Update Real-Time -->
+  <div id="live-toast" class="hidden fixed bottom-5 right-5 z-50 bg-brandDark text-white px-4 py-3 rounded-2xl shadow-2xl border border-brandGold/40 text-xs font-bold flex items-center gap-2.5">
+    <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-ping"></span>
+    <span id="live-toast-text">Info trip baru saja di-update!</span>
+  </div>
+
+  <!-- Navbar -->
+  <nav class="sticky top-0 z-40 backdrop-blur-lg bg-white/85 border-b border-zinc-200/80">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+      <a href="#" onclick="switchView('explore')" class="flex items-center gap-3">
+        <!-- Otomatis pakai logo.png jika ada di folder GitHub, fallback ke badge SH -->
+        <img src="logo.png" alt="Logo Senyum Haramain"
+          onerror="this.style.display='none'; document.getElementById('logo-fallback').style.display='flex';"
+          class="w-10 h-10 object-contain rounded-xl bg-white border border-zinc-200 p-0.5 shadow-sm" />
+        <div id="logo-fallback" style="display:none;" class="w-10 h-10 rounded-xl bg-brandGreen items-center justify-center text-brandGold font-extrabold text-lg shadow-sm">
+          SH
+        </div>
+        <div>
+          <span class="font-extrabold text-brandGreen tracking-tight block leading-none text-sm sm:text-base">SENYUM HARAMAIN</span>
+          <span class="text-[10px] sm:text-[11px] font-bold text-zinc-500 tracking-widest">TOUR & TRAVEL</span>
+        </div>
+      </a>
+
+      <div class="flex items-center gap-2">
+        <button onclick="switchView('explore')" id="nav-explore" class="px-3.5 sm:px-4 py-2 rounded-full text-xs sm:text-sm font-bold bg-brandGreen text-white shadow-sm transition">
+          Explore Trip
+        </button>
+        <button onclick="switchView('dashboard')" id="nav-dashboard" class="px-3.5 sm:px-4 py-2 rounded-full text-xs sm:text-sm font-bold bg-zinc-100 text-zinc-700 hover:bg-zinc-200 transition">
+          Dashboard Saya
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ==================== HALAMAN 1: EXPLORE & BOOKING ==================== -->
+  <div id="view-explore">
+
+    <!-- Hero Gen-Z -->
+    <header class="relative overflow-hidden bg-brandDark text-white">
+      <div class="absolute inset-0 opacity-35 bg-[radial-gradient(circle_at_top_right,_#D4AF37,_transparent_42%),radial-gradient(circle_at_bottom_left,_#0D5C36,_transparent_50%)]"></div>
+      <div class="max-w-6xl mx-auto px-4 py-14 md:py-20 relative z-10 grid md:grid-cols-12 gap-8 items-center">
+        <div class="md:col-span-7">
+          <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 border border-white/15 text-brandGold text-xs font-bold mb-5">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+            LIVE BOOKING • TURKIYE WINTER & SPRING
+          </div>
+          <h1 class="text-3xl sm:text-5xl md:text-6xl font-extrabold tracking-tight leading-[1.08] mb-5">
+            Main Salju & Kejar Balon Udara <span class="text-brandGold">Tanpa Ribet.</span>
+          </h1>
+          <p class="text-zinc-300 text-sm sm:text-base md:text-lg mb-8 leading-relaxed max-w-xl">
+            Liburan estetik bareng <strong>Senyum Haramain</strong>. Mulai dari <em>Jeep Safari Cappadocia</em> sampai <em>Ski Trip</em> lengkap dengan opsi Trainer & Gear Ski. Kuota update real-time!
+          </p>
+          <div class="flex flex-wrap gap-3">
+            <a href="#trips" class="px-6 py-3.5 rounded-2xl bg-brandGold text-zinc-950 font-extrabold text-sm hover:brightness-110 transition shadow-lg">
+              Lihat Paket Trip ↓
+            </a>
+            <a href="#booking-section" class="px-6 py-3.5 rounded-2xl bg-white/10 border border-white/20 text-white font-bold text-sm hover:bg-white/20 transition">
+              Hitung Budget & Booking
+            </a>
+          </div>
+        </div>
+
+        <!-- Bento Highlight Cards -->
+        <div class="md:col-span-5 grid grid-cols-2 gap-3.5">
+          <div class="bg-gradient-to-br from-white/15 to-white/5 backdrop-blur-md border border-white/15 p-4 rounded-3xl">
+            <div class="text-3xl mb-2">🚙🎈</div>
+            <h3 class="font-extrabold text-base">Jeep Cappadocia</h3>
+            <p class="text-xs text-zinc-300 mt-1 leading-relaxed">Sunrise off-road ngejar balon udara + spot foto viral.</p>
+            <span class="inline-block mt-3 text-[11px] font-bold text-brandGold">Most Popular 🔥</span>
+          </div>
+          <div class="bg-gradient-to-br from-white/15 to-white/5 backdrop-blur-md border border-white/15 p-4 rounded-3xl mt-5">
+            <div class="text-3xl mb-2">🎿❄️</div>
+            <h3 class="font-extrabold text-base">Ski Trip Turkiye</h3>
+            <p class="text-xs text-zinc-300 mt-1 leading-relaxed">Beginner friendly! Bisa tambah Trainer & sewa Gear Ski.</p>
+            <span class="inline-block mt-3 text-[11px] font-bold text-emerald-300">Winter Vibes ❄️</span>
+          </div>
+          <div class="col-span-2 bg-white/10 backdrop-blur-md border border-white/15 p-4 rounded-2xl flex items-center justify-between">
+            <div>
+              <span class="text-[11px] text-zinc-300 block">Kenapa pilih kami?</span>
+              <span class="text-xs sm:text-sm font-bold text-white">Transparan • Real-Time Slot • E-Pass Instan</span>
+            </div>
+            <span class="text-2xl">✨</span>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Katalog Trip Live -->
+    <section id="trips" class="max-w-6xl mx-auto px-4 py-14">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
+        <div>
+          <span class="text-xs font-extrabold uppercase tracking-widest text-brandGreen">Real-Time Availability</span>
+          <h2 class="text-2xl sm:text-3xl md:text-4xl font-extrabold mt-1">Pilih Trip Favoritmu</h2>
+        </div>
+
+        <!-- Filter Kategori -->
+        <div class="flex flex-wrap gap-2" id="category-filters">
+          <button onclick="setFilter('all')" class="filter-btn px-4 py-2 rounded-full text-xs font-bold bg-zinc-900 text-white transition" data-cat="all">Semua</button>
+          <button onclick="setFilter('cappadocia')" class="filter-btn px-4 py-2 rounded-full text-xs font-bold bg-white border border-zinc-200 text-zinc-600 hover:border-brandGreen transition" data-cat="cappadocia">🚙 Cappadocia</button>
+          <button onclick="setFilter('ski')" class="filter-btn px-4 py-2 rounded-full text-xs font-bold bg-white border border-zinc-200 text-zinc-600 hover:border-brandGreen transition" data-cat="ski">🎿 Ski & Winter</button>
+          <button onclick="setFilter('umum')" class="filter-btn px-4 py-2 rounded-full text-xs font-bold bg-white border border-zinc-200 text-zinc-600 hover:border-brandGreen transition" data-cat="umum">✈️ Trip Lainnya</button>
+        </div>
+      </div>
+
+      <!-- Grid Paket -->
+      <div id="packages-grid" class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div class="col-span-full py-12 text-center text-zinc-400 text-sm font-semibold">Memuat paket trip terbaru...</div>
+      </div>
+    </section>
+
+    <!-- Form Booking & Kalkulator Budget -->
+    <section id="booking-section" class="max-w-4xl mx-auto px-4 pb-20">
+      <div class="bg-white rounded-3xl border border-zinc-200 shadow-xl p-6 md:p-10">
+        <div class="mb-7">
+          <span class="px-3 py-1 rounded-full bg-brandGreen/10 text-brandGreen text-xs font-extrabold">FAST BOOKING</span>
+          <h2 class="text-2xl md:text-3xl font-extrabold mt-2">Atur Jadwal & Hitung Total</h2>
+          <p class="text-sm text-zinc-500 mt-1">Pilih trip, atur jumlah peserta, dan centang fasilitas tambahan (seperti Trainer/Gear Ski).</p>
+        </div>
+
+        <form id="booking-form" class="space-y-5">
+          <div class="grid md:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-bold uppercase text-zinc-500 mb-1.5">Pilih Paket Trip</label>
+              <select id="input-package" class="w-full px-4 py-3 rounded-xl border border-zinc-300 font-bold text-sm bg-white focus:outline-none focus:ring-2 focus:ring-brandGreen"></select>
+            </div>
+            <div>
+              <label class="block text-xs font-bold uppercase text-zinc-500 mb-1.5">Tanggal Trip</label>
+              <input type="date" id="input-date" required class="w-full px-4 py-3 rounded-xl border border-zinc-300 font-semibold text-sm focus:outline-none focus:ring-2 focus:ring-brandGreen" />
+            </div>
+          </div>
+
+          <div class="grid md:grid-cols-3 gap-4">
+            <div>
+              <label class="block text-xs font-bold uppercase text-zinc-500 mb-1.5">Jumlah Orang (Pax)</label>
+              <input type="number" id="input-pax" min="1" max="30" value="2" required class="w-full px-4 py-3 rounded-xl border border-zinc-300 font-bold text-sm focus:outline-none focus:ring-2 focus:ring-brandGreen" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold uppercase text-zinc-500 mb-1.5">Nama Lengkap</label>
+              <input type="text" id="input-name" placeholder="Contoh: Nadia Putri" required class="w-full px-4 py-3 rounded-xl border border-zinc-300 text-sm focus:outline-none focus:ring-2 focus:ring-brandGreen" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold uppercase text-zinc-500 mb-1.5">No. WhatsApp Aktif</label>
+              <input type="tel" id="input-wa" placeholder="0812xxxx" required class="w-full px-4 py-3 rounded-xl border border-zinc-300 text-sm focus:outline-none focus:ring-2 focus:ring-brandGreen" />
+            </div>
+          </div>
+
+          <!-- Add-Ons Dinamis per Trip (Trainer Ski, Sewa Gear Ski, Drone, dll) -->
+          <div id="addons-wrapper" class="hidden pt-2">
+            <label class="block text-xs font-bold uppercase text-zinc-500 mb-2">Opsi Tambahan / Add-Ons Tersedia</label>
+            <div id="dynamic-addons-container" class="grid sm:grid-cols-2 gap-3"></div>
+          </div>
+
+          <!-- Total & Tombol Submit -->
+          <div class="bg-brandDark text-white rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <span class="text-xs text-zinc-400 block">Estimasi Total Pembayaran</span>
+              <span id="total-price-display" class="text-2xl md:text-3xl font-extrabold text-brandGold">Rp 0</span>
+              <span id="tbd-addon-note" class="hidden text-[11px] text-amber-300 block mt-0.5">*Belum termasuk add-on yang menunggu konfirmasi harga admin</span>
+            </div>
+            <button type="submit" id="btn-submit-booking" class="px-7 py-3.5 rounded-xl bg-brandGreen hover:bg-emerald-700 font-extrabold text-sm text-white transition shadow-lg">
+              Kirim Booking →
+            </button>
+          </div>
+        </form>
+
+        <!-- Notifikasi Sukses Booking -->
+        <div id="booking-success" class="hidden mt-6 p-5 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-950 space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h4 class="font-extrabold text-lg">🎉 Booking Berhasil Terkirim!</h4>
+              <p class="text-xs sm:text-sm text-emerald-800 mt-0.5">Simpan Kode Booking ini untuk cek status konfirmasi & E-Pass kamu:</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <span id="generated-code" class="px-4 py-2 rounded-xl bg-white border border-emerald-300 font-mono font-extrabold text-lg"></span>
+              <button onclick="copyBookingCode()" class="px-3 py-2 rounded-xl bg-emerald-200/70 hover:bg-emerald-200 text-xs font-bold">Salin</button>
+            </div>
+          </div>
+          <div class="flex flex-wrap gap-2.5 pt-2 border-t border-emerald-200/80">
+            <button onclick="openMyBooking()" class="px-5 py-2.5 rounded-xl bg-brandGreen text-white text-xs font-extrabold hover:bg-emerald-800 transition">
+              Buka Dashboard & E-Pass →
+            </button>
+            <a id="wa-confirm-link" href="#" target="_blank" class="px-5 py-2.5 rounded-xl bg-white border border-emerald-300 text-emerald-900 text-xs font-extrabold hover:bg-emerald-100 transition">
+              Chat WhatsApp Admin ↗
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- ==================== HALAMAN 2: DASHBOARD PELANGGAN ==================== -->
+  <div id="view-dashboard" class="hidden max-w-3xl mx-auto px-4 py-12 min-h-[75vh]">
+    <div class="bg-white rounded-3xl border border-zinc-200 shadow-lg p-6 md:p-8 space-y-6">
+      <div>
+        <span class="text-xs font-extrabold uppercase tracking-wider text-brandGreen">Customer Portal</span>
+        <h2 class="text-2xl md:text-3xl font-extrabold mt-1">Dashboard Booking & E-Pass</h2>
+        <p class="text-sm text-zinc-500 mt-1">Pantau status konfirmasi dari tim Senyum Haramain secara langsung.</p>
+      </div>
+
+      <div class="flex gap-2">
+        <input type="text" id="search-code-input" placeholder="Masukkan Kode Booking (misal: SH-XXXXX)"
+          class="flex-1 px-4 py-3 rounded-xl border border-zinc-300 font-mono uppercase font-bold text-sm focus:outline-none focus:ring-2 focus:ring-brandGreen" />
+        <button onclick="checkBookingStatus()" class="px-6 py-3 rounded-xl bg-brandDark text-white text-sm font-extrabold hover:bg-brandGreen transition">
+          Lacak
+        </button>
+      </div>
+
+      <!-- Riwayat Kode Tersimpan di Browser Pelanggan -->
+      <div id="saved-codes-box" class="hidden">
+        <span class="text-xs font-bold text-zinc-500 block mb-1.5">Riwayat booking kamu di perangkat ini:</span>
+        <div id="saved-codes-list" class="flex flex-wrap gap-2"></div>
+      </div>
+
+      <div id="dashboard-result" class="hidden border border-zinc-200 rounded-2xl p-6 bg-zinc-50 space-y-5"></div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="border-t border-zinc-200 bg-white py-8 text-center text-xs text-zinc-500">
+    <p class="font-bold text-zinc-700">Senyum Haramain Tour & Travel</p>
+    <p class="mt-1">Cappadocia Jeep Safari • Turkey Ski Trip • Custom Curated Travel</p>
+  </footer>
+
+  <script>
+    // =========================================================================
+    // 1. KONFIGURASI SUPABASE (Ganti dengan URL & Anon Key Project Kamu)
+    // =========================================================================
+    const SUPABASE_URL = 'https://rbksjhumetmkysfqtvbe.supabase.co';
+    const SUPABASE_ANON_KEY = 'sb_publishable_n102bETw7N3wTHZ1fYAgTg_70xdbg4t';
+    const ADMIN_WHATSAPP = '6281260296477'; // Ganti dengan nomor WA Admin Senyum Haramain (awali 62)
+
+    const isConfigured = SUPABASE_URL.startsWith('http');
+    const supabaseClient = isConfigured ? supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
+
+    let packagesData = [];
+    let activeCategory = 'all';
+    let lastBookingCode = '';
+
+    const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    const formatRp = (n) => new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(n);
+
+    // Set default minimal tanggal trip hari ini
+    document.getElementById('input-date').min = new Date().toISOString().split('T')[0];
+
+    function showLiveToast(msg) {
+      const t = document.getElementById('live-toast');
+      document.getElementById('live-toast-text').textContent = msg;
+      t.classList.remove('hidden');
+      setTimeout(() => t.classList.add('hidden'), 3500);
+    }
+
+    function switchView(view) {
+      document.getElementById('view-explore').classList.toggle('hidden', view !== 'explore');
+      document.getElementById('view-dashboard').classList.toggle('hidden', view !== 'dashboard');
+
+      document.getElementById('nav-explore').className = view === 'explore'
+        ? 'px-3.5 sm:px-4 py-2 rounded-full text-xs sm:text-sm font-bold bg-brandGreen text-white shadow-sm transition'
+        : 'px-3.5 sm:px-4 py-2 rounded-full text-xs sm:text-sm font-bold bg-zinc-100 text-zinc-700 hover:bg-zinc-200 transition';
+
+      document.getElementById('nav-dashboard').className = view === 'dashboard'
+        ? 'px-3.5 sm:px-4 py-2 rounded-full text-xs sm:text-sm font-bold bg-brandGreen text-white shadow-sm transition'
+        : 'px-3.5 sm:px-4 py-2 rounded-full text-xs sm:text-sm font-bold bg-zinc-100 text-zinc-700 hover:bg-zinc-200 transition';
+
+      if (view === 'dashboard') renderSavedCodes();
+    }
+
+    function setFilter(cat) {
+      activeCategory = cat;
+      document.querySelectorAll('.filter-btn').forEach(btn => {
+        const isSelected = btn.dataset.cat === cat;
+        btn.className = isSelected
+          ? 'filter-btn px-4 py-2 rounded-full text-xs font-bold bg-zinc-900 text-white transition'
+          : 'filter-btn px-4 py-2 rounded-full text-xs font-bold bg-white border border-zinc-200 text-zinc-600 hover:border-brandGreen transition';
+      });
+      renderPackagesGrid();
+    }
+
+    async function fetchPackages() {
+      if (!supabaseClient) {
+        // Fallback Demo Data (tampil saat belum isi Key Supabase)
+        packagesData = [
+          {
+            id: 'jeep-cappadocia',
+            title: 'Cappadocia Sunrise Jeep Safari',
+            tagline: 'Kejar balon udara saat golden hour dengan off-road jeep aesthetic!',
+            category: 'cappadocia',
+            price: 1250000,
+            promo_price: 990000,
+            slots_left: 6,
+            is_active: true,
+            highlights: ['Sunrise Balloon Viewpoint', 'Off-road Love & Rose Valley', 'Free Photo Spot Aesthetic', 'Turkish Tea & Snack'],
+            custom_addons: [{ name: 'Dokumentasi Drone & Reels', price: 350000, per_pax: false }]
+          },
+          {
+            id: 'turkey-ski-trip',
+            title: 'Erciyes / Uludag Ski Trip Adventure',
+            tagline: 'Main salju & belajar ski dengan vibes ala winter movie.',
+            category: 'ski',
+            price: 1850000,
+            promo_price: 1590000,
+            slots_left: 8,
+            is_active: true,
+            highlights: ['Tiket Cable Car / Gondola', 'Akses Area Salju & Ski Resort', 'Warm Lunch & Hot Chocolate'],
+            custom_addons: [
+              { name: 'Trainer / Instruktur Ski', price: 0, per_pax: false },
+              { name: 'Sewa Gear Ski (Ski, Boots, Poles, Helmet)', price: 0, per_pax: true }
+            ]
+          }
+        ];
+        renderAllPackages();
+        return;
+      }
+
+      const { data, error } = await supabaseClient.from('packages').select('*').order('id');
+      if (!error && data) {
+        packagesData = data;
+        renderAllPackages();
+      }
+    }
+
+    function renderAllPackages() {
+      renderPackagesGrid();
+      populatePackageDropdown();
+    }
+
+    function renderPackagesGrid() {
+      const grid = document.getElementById('packages-grid');
+      grid.innerHTML = '';
+
+      const activeList = packagesData.filter(p => p.is_active && (activeCategory === 'all' || p.category === activeCategory));
+      if (activeList.length === 0) {
+        grid.innerHTML = `<div class="col-span-full py-12 text-center text-zinc-400 text-sm">Belum ada trip di kategori ini.</div>`;
+        return;
+      }
+
+      const emojiMap = { cappadocia: '🚙🎈', ski: '🎿❄️', umum: '✈️✨' };
+
+      activeList.forEach(pkg => {
+        const activePrice = pkg.promo_price || pkg.price;
+        const discountPct = (pkg.promo_price && pkg.price > pkg.promo_price)
+          ? Math.round(((pkg.price - pkg.promo_price) / pkg.price) * 100)
+          : 0;
+        const emoji = emojiMap[pkg.category] || '✈️✨';
+        const highlightsHtml = (pkg.highlights || []).map(h => `
+          <li class="flex items-start gap-2 text-xs sm:text-sm text-zinc-600">
+            <span class="text-brandGreen font-extrabold mt-0.5">✓</span>
+            <span>${esc(h)}</span>
+          </li>
+        `).join('');
+
+        const addons = pkg.custom_addons || [];
+        const addonsNote = addons.length
+          ? `<div class="mb-5 p-3 rounded-2xl bg-zinc-50 border border-zinc-200/80 text-xs text-zinc-600">
+               <span class="font-bold text-zinc-800 block mb-1">Opsi Tambahan Tersedia:</span>
+               ${addons.map(a => `<span class="inline-block mr-2">• ${esc(a.name)}</span>`).join('')}
+             </div>`
+          : '';
+
+        grid.innerHTML += `
+          <div class="bg-white rounded-3xl border border-zinc-200 p-6 shadow-sm hover:shadow-xl transition flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-4">
+                <span class="text-2xl">${emoji}</span>
+                <div class="flex items-center gap-1.5">
+                  ${discountPct > 0 ? `<span class="px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-amber-100 text-amber-800">HEMAT ${discountPct}%</span>` : ''}
+                  <span class="px-3 py-1 rounded-full text-[11px] font-extrabold ${pkg.slots_left <= 3 ? 'bg-red-100 text-red-700 animate-pulse' : 'bg-emerald-100 text-brandGreen'}">
+                    ${pkg.slots_left > 0 ? `Sisa ${pkg.slots_left} Slot!` : 'SOLD OUT'}
+                  </span>
+                </div>
+              </div>
+
+              <h3 class="text-xl font-extrabold text-zinc-900 leading-snug">${esc(pkg.title)}</h3>
+              <p class="text-zinc-500 text-xs sm:text-sm mt-1.5 leading-relaxed">${esc(pkg.tagline)}</p>
+
+              <div class="my-5 pb-4 border-b border-zinc-100 flex items-baseline gap-2">
+                <span class="text-2xl sm:text-3xl font-extrabold text-brandGreen">${formatRp(activePrice)}</span>
+                ${pkg.promo_price ? `<span class="text-xs text-zinc-400 line-through">${formatRp(pkg.price)}</span>` : ''}
+                <span class="text-xs text-zinc-500">/ pax</span>
+              </div>
+
+              <ul class="space-y-2 mb-5">${highlightsHtml}</ul>
+              ${addonsNote}
+            </div>
+
+            <button onclick="selectTrip('${esc(pkg.id)}')" ${pkg.slots_left <= 0 ? 'disabled' : ''}
+              class="w-full py-3.5 rounded-2xl font-extrabold text-sm transition ${pkg.slots_left > 0 ? 'bg-brandDark text-white hover:bg-brandGreen' : 'bg-zinc-200 text-zinc-400 cursor-not-allowed'}">
+              ${pkg.slots_left > 0 ? 'Pilih Trip Ini →' : 'Kuota Penuh'}
+            </button>
+          </div>
+        `;
+      });
+    }
+
+    function populatePackageDropdown() {
+      const select = document.getElementById('input-package');
+      const prev = select.value;
+      select.innerHTML = '';
+
+      packagesData.filter(p => p.is_active && p.slots_left > 0).forEach(pkg => {
+        const activePrice = pkg.promo_price || pkg.price;
+        select.innerHTML += `<option value="${esc(pkg.id)}">${esc(pkg.title)} (${formatRp(activePrice)}/pax)</option>`;
+      });
+
+      if (prev && Array.from(select.options).some(o => o.value === prev)) {
+        select.value = prev;
+      }
+      renderDynamicAddons();
+    }
+
+    function selectTrip(id) {
+      document.getElementById('input-package').value = id;
+      renderDynamicAddons();
+      document.getElementById('booking-section').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function renderDynamicAddons() {
+      const pkgId = document.getElementById('input-package').value;
+      const pkg = packagesData.find(p => p.id === pkgId);
+      const container = document.getElementById('dynamic-addons-container');
+      const wrapper = document.getElementById('addons-wrapper');
+      container.innerHTML = '';
+
+      const addons = pkg ? (pkg.custom_addons || []) : [];
+      if (addons.length === 0) {
+        wrapper.classList.add('hidden');
+      } else {
+        wrapper.classList.remove('hidden');
+        addons.forEach(addon => {
+          const price = parseInt(addon.price) || 0;
+          const priceBadge = price > 0
+            ? `+${formatRp(price)}${addon.per_pax ? '/pax' : '/grup'}`
+            : 'Konfirmasi Harga Admin';
+
+          container.innerHTML += `
+            <label class="flex items-center justify-between p-3.5 rounded-xl border border-zinc-200 cursor-pointer hover:border-brandGreen bg-zinc-50/60 transition">
+              <div class="flex items-center gap-2.5">
+                <input type="checkbox" class="addon-cb w-4 h-4 accent-brandGreen"
+                  data-name="${esc(addon.name)}" data-price="${price}" data-perpax="${addon.per_pax ? '1' : '0'}"
+                  onchange="calculateTotal()" />
+                <span class="text-xs sm:text-sm font-semibold text-zinc-800">${esc(addon.name)}</span>
+              </div>
+              <span class="text-[11px] font-extrabold ${price > 0 ? 'text-brandGreen' : 'text-amber-700'} whitespace-nowrap ml-2">${priceBadge}</span>
+            </label>
+          `;
+        });
+      }
+      calculateTotal();
+    }
+
+    function calculateTotal() {
+      const pkgId = document.getElementById('input-package').value;
+      const pax = parseInt(document.getElementById('input-pax').value) || 1;
+      const pkg = packagesData.find(p => p.id === pkgId);
+      if (!pkg) {
+        document.getElementById('total-price-display').textContent = 'Rp 0';
+        return;
+      }
+
+      let total = (pkg.promo_price || pkg.price) * pax;
+      let hasTbdAddon = false;
+
+      document.querySelectorAll('.addon-cb:checked').forEach(cb => {
+        const price = parseInt(cb.dataset.price) || 0;
+        const perPax = cb.dataset.perpax === '1';
+        if (price === 0) hasTbdAddon = true;
+        total += perPax ? (price * pax) : price;
+      });
+
+      document.getElementById('total-price-display').textContent = formatRp(total);
+      document.getElementById('tbd-addon-note').classList.toggle('hidden', !hasTbdAddon);
+    }
+
+    document.getElementById('input-package').addEventListener('change', renderDynamicAddons);
+    document.getElementById('input-pax').addEventListener('input', calculateTotal);
+
+    document.getElementById('booking-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const pkgId = document.getElementById('input-package').value;
+      const pax = parseInt(document.getElementById('input-pax').value) || 1;
+      const pkg = packagesData.find(p => p.id === pkgId);
+      if (!pkg) return alert('Paket belum tersedia.');
+
+      const btn = document.getElementById('btn-submit-booking');
+      btn.disabled = true;
+      btn.textContent = 'Mengirim...';
+
+      let addonTotal = 0;
+      const selectedAddons = [];
+      document.querySelectorAll('.addon-cb:checked').forEach(cb => {
+        const price = parseInt(cb.dataset.price) || 0;
+        const perPax = cb.dataset.perpax === '1';
+        addonTotal += perPax ? (price * pax) : price;
+        selectedAddons.push(price === 0 ? `${cb.dataset.name} (Harga via Admin)` : cb.dataset.name);
+      });
+
+      const bookingCode = 'SH-' + Math.random().toString(36).substring(2, 7).toUpperCase();
+      const totalPrice = ((pkg.promo_price || pkg.price) * pax) + addonTotal;
+      const custName = document.getElementById('input-name').value.trim();
+      const tripDate = document.getElementById('input-date').value;
+
+      const payload = {
+        booking_code: bookingCode,
+        customer_name: custName,
+        customer_whatsapp: document.getElementById('input-wa').value.trim(),
+        package_id: pkgId,
+        package_title_snapshot: pkg.title,
+        trip_date: tripDate,
+        pax: pax,
+        addons: selectedAddons,
+        total_price: totalPrice,
+        status: 'pending'
+      };
+
+      if (supabaseClient) {
+        const { error } = await supabaseClient.from('bookings').insert([payload]);
+        if (error) {
+          alert('Gagal mengirim booking: ' + error.message);
+          btn.disabled = false;
+          btn.textContent = 'Kirim Booking →';
+          return;
+        }
+      }
+
+      // Simpan kode booking di perangkat pelanggan
+      saveCodeLocally(bookingCode, pkg.title);
+      lastBookingCode = bookingCode;
+
+      document.getElementById('generated-code').textContent = bookingCode;
+      const waText = encodeURIComponent(
+        `Halo Admin Senyum Haramain! Saya baru saja booking:\n` +
+        `Kode: ${bookingCode}\nNama: ${custName}\nTrip: ${pkg.title}\nTanggal: ${tripDate} (${pax} Pax)\n` +
+        `Add-ons: ${selectedAddons.length ? selectedAddons.join(', ') : '-'}\nMohon konfirmasinya ya!`
+      );
+      document.getElementById('wa-confirm-link').href = `https://wa.me/${ADMIN_WHATSAPP}?text=${waText}`;
+      document.getElementById('booking-success').classList.remove('hidden');
+
+      e.target.reset();
+      document.getElementById('input-date').min = new Date().toISOString().split('T')[0];
+      renderDynamicAddons();
+      btn.disabled = false;
+      btn.textContent = 'Kirim Booking →';
+    });
+
+    function copyBookingCode() {
+      navigator.clipboard?.writeText(lastBookingCode);
+      showLiveToast(`Kode ${lastBookingCode} disalin!`);
+    }
+
+    function openMyBooking() {
+      document.getElementById('search-code-input').value = lastBookingCode;
+      switchView('dashboard');
+      checkBookingStatus();
+    }
+
+    function saveCodeLocally(code, title) {
+      try {
+        const list = JSON.parse(localStorage.getItem('sh_my_bookings') || '[]');
+        list.unshift({ code, title });
+        localStorage.setItem('sh_my_bookings', JSON.stringify(list.slice(0, 5)));
+      } catch (e) {}
+    }
+
+    function renderSavedCodes() {
+      try {
+        const list = JSON.parse(localStorage.getItem('sh_my_bookings') || '[]');
+        const box = document.getElementById('saved-codes-box');
+        const el = document.getElementById('saved-codes-list');
+        if (list.length === 0) {
+          box.classList.add('hidden');
+          return;
+        }
+        box.classList.remove('hidden');
+        el.innerHTML = list.map(item => `
+          <button onclick="quickCheck('${esc(item.code)}')" class="px-3 py-1.5 rounded-xl bg-zinc-100 hover:bg-brandGreen hover:text-white text-xs font-bold transition border border-zinc-200">
+            <span class="font-mono">${esc(item.code)}</span> • ${esc(item.title)}
+          </button>
+        `).join('');
+      } catch (e) {}
+    }
+
+    function quickCheck(code) {
+      document.getElementById('search-code-input').value = code;
+      checkBookingStatus();
+    }
+
+    async function checkBookingStatus() {
+      const code = document.getElementById('search-code-input').value.trim().toUpperCase();
+      const box = document.getElementById('dashboard-result');
+      if (!code) return;
+
+      if (!supabaseClient) {
+        box.classList.remove('hidden');
+        box.innerHTML = `<p class="text-sm text-zinc-600">Mode Preview: Isi <strong>SUPABASE_URL</strong> & <strong>SUPABASE_ANON_KEY</strong> di kode agar terhubung ke server.</p>`;
+        return;
+      }
+
+      box.classList.remove('hidden');
+      box.innerHTML = `<p class="text-sm text-zinc-400">Mencari data booking...</p>`;
+
+      const { data, error } = await supabaseClient.rpc('get_booking_by_code', { p_code: code });
+      if (error || !data || data.length === 0) {
+        box.innerHTML = `<p class="text-sm text-red-600 font-bold">Kode booking <strong>${esc(code)}</strong> tidak ditemukan. Pastikan penulisan sudah benar.</p>`;
+        return;
+      }
+
+      const b = data[0];
+      const steps = ['pending', 'confirmed', 'completed'];
+      const idx = steps.indexOf(b.status);
+      const statusBadge = {
+        pending: 'bg-amber-100 text-amber-800',
+        confirmed: 'bg-emerald-100 text-brandGreen',
+        completed: 'bg-blue-100 text-blue-800',
+        cancelled: 'bg-red-100 text-red-700'
+      };
+
+      box.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-zinc-200">
+          <div>
+            <span class="text-[11px] font-extrabold text-zinc-400 tracking-wider">DIGITAL E-PASS • SENYUM HARAMAIN</span>
+            <h3 class="text-xl font-extrabold text-zinc-900">${esc(b.customer_name)} • <span class="font-mono text-brandGreen">${esc(b.booking_code)}</span></h3>
+          </div>
+          <span class="px-3.5 py-1 rounded-full text-xs font-extrabold uppercase ${statusBadge[b.status] || 'bg-zinc-200'}">
+            ${esc(b.status)}
+          </span>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2 text-center text-xs">
+          <div class="p-3 rounded-xl ${idx >= 0 && b.status !== 'cancelled' ? 'bg-emerald-100 text-brandGreen font-bold' : 'bg-zinc-200 text-zinc-500'}">1. Pending</div>
+          <div class="p-3 rounded-xl ${idx >= 1 ? 'bg-emerald-100 text-brandGreen font-bold' : 'bg-zinc-200 text-zinc-500'}">2. Confirmed</div>
+          <div class="p-3 rounded-xl ${idx >= 2 ? 'bg-emerald-100 text-brandGreen font-bold' : 'bg-zinc-200 text-zinc-500'}">3. Trip Selesai</div>
+        </div>
+
+        <div class="grid sm:grid-cols-2 gap-4 text-sm bg-white p-4 rounded-2xl border border-zinc-200">
+          <div><span class="text-xs text-zinc-400 block">Paket Trip</span><strong>${esc(b.package_title_snapshot || b.package_id)}</strong></div>
+          <div><span class="text-xs text-zinc-400 block">Tanggal & Peserta</span><strong>${esc(b.trip_date)} (${b.pax} Orang)</strong></div>
+          <div><span class="text-xs text-zinc-400 block">Add-Ons / Fasilitas</span><strong>${(b.addons && b.addons.length) ? esc(b.addons.join(', ')) : '-'}</strong></div>
+          <div><span class="text-xs text-zinc-400 block">Estimasi Tagihan</span><strong class="text-brandGreen">${formatRp(b.total_price)}</strong></div>
+        </div>
+
+        <div class="flex justify-end">
+          <button onclick="checkBookingStatus()" class="text-xs font-bold text-brandGreen hover:underline">↻ Refresh Status Terbaru</button>
+        </div>
+      `;
+    }
+
+    // Real-time update otomatis saat Admin mengubah trip/harga/slot
+    if (supabaseClient) {
+      supabaseClient
+        .channel('customer-packages-live')
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'packages' }, () => {
+          fetchPackages();
+          showLiveToast('Info paket & kuota baru saja diperbarui!');
+        })
+        .subscribe();
+    }
+
+    fetchPackages();
+  </script>
+</body>
+</html>
