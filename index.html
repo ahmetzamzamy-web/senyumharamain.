@@ -180,7 +180,7 @@
           <div class="bg-brandDark text-white rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
               <span class="text-xs text-zinc-400 block">Estimasi Total Pembayaran</span>
-              <span id="total-price-display" class="text-2xl md:text-3xl font-extrabold text-brandGold">Rp 0</span>
+              <span id="total-price-display" class="text-2xl md:text-3xl font-extrabold text-brandGold">$ 0</span>
               <span id="tbd-addon-note" class="hidden text-[11px] text-amber-300 block mt-0.5">*Belum termasuk add-on yang menunggu konfirmasi harga admin</span>
             </div>
             <button type="submit" id="btn-submit-booking" class="px-7 py-3.5 rounded-xl bg-brandGreen hover:bg-emerald-700 font-extrabold text-sm text-white transition shadow-lg">
@@ -478,7 +478,7 @@
       const pax = parseInt(document.getElementById('input-pax').value) || 1;
       const pkg = packagesData.find(p => p.id === pkgId);
       if (!pkg) {
-        document.getElementById('total-price-display').textContent = 'Rp 0';
+        document.getElementById('total-price-display').textContent = '$ 0';
         return;
       }
 
